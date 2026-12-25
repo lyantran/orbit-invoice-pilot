@@ -1,0 +1,43 @@
+name: Unpack upgrade
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack upgrade archive
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          z = zipfile.ZipFile('orbit-invoice-pilot.zip')
+          names = [n for n in z.namelist() if n and not n.startswith('__MACOSX')]
+          tops = {n.split('/')[0] for n in names}
+          prefix = ''
+          if len(tops) == 1:
+              top = list(tops)[0]
+              if all(n == top or n.startswith(top + '/') for n in names):
+                  prefix = top + '/'
+          for n in names:
+              if n.endswith('/'):
+                  continue
+              dest = n[len(prefix):] if prefix and n.startswith(prefix) else n
+              if not dest or dest.startswith('.git/'):
+                  continue
+              data = z.read(n)
+              if dest.startswith('.github/workflows/'):
+                  cur = pathlib.Path(dest)
+                  if not cur.exists() or cur.read_bytes() != data:
+                      pathlib.Path(pathlib.Path(dest).name + '.txt').write_bytes(data)
+                  continue
+              p = pathlib.Path(dest)
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          PY
+          rm orbit-invoice-pilot.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Upgrade Orbit Invoice Pilot: invoice history, export, share links" || echo "nothing to commit"
+          git push
