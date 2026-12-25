@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbit Invoice Pilot · Stellar</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;background:#07111f;color:#eef6ff}main{max-width:1120px;margin:auto;padding:42px 22px}
 .badge{color:#7ee2c3;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(42px,7vw,82px);line-height:.95;margin:14px 0}h1 span{color:#ffd166}
@@ -8,19 +9,38 @@ label{display:block;margin:16px 0 7px;color:#a9c4df}input,select,textarea{width:
 button,a.btn{display:inline-block;margin:18px 10px 0 0;padding:14px 20px;border:0;border-radius:999px;background:#ffd166;color:#17202b;font-weight:900;text-decoration:none;cursor:pointer}
 button.alt{background:#17365a;color:white}#status{margin-top:18px;padding:14px;background:#102a47;border-radius:12px;overflow-wrap:anywhere}
 #qr{width:220px;height:220px;background:white;border-radius:18px;padding:10px}.proof{font-family:monospace;font-size:12px;overflow-wrap:anywhere;color:#7ee2c3}
-li{margin:10px 0;color:#c7d9ec}</style></head><body><main>
+li{margin:10px 0;color:#c7d9ec}.muted{color:#a9c4df}#errors{color:#ffb4a2;padding-left:20px}
+.history-item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;text-align:left;background:#102a47;color:#eef6ff;border:1px solid #31567f}
+.history-item small{color:#a9c4df}.pill{padding:4px 10px;border-radius:999px;background:#31567f;text-transform:uppercase;font-size:12px}
+.pill.paid{background:#126b52}.pill.waiting{background:#8a6414}.pill.issued{background:#31567f}
+</style></head><body><main>
 <div class="badge">STELLAR TESTNET · SEP-7 · HORIZON</div>
 <h1>Orbit Invoice <span>Pilot</span></h1>
-<p>Freelancers issue a Stellar payment invoice, share one QR, and get automatic onchain proof when the exact memo and amount land. No custody, no seed phrase, no backend.</p>
+<p>Freelancers issue a Stellar payment invoice, share one QR or link, and get automatic onchain proof when the exact memo and amount land. No custody, no seed phrase, no backend.</p>
 <div class="grid"><section class="card"><h2>Create invoice</h2>
-<label>Destination account</label><input id="dest" placeholder="G...">
-<label>Invoice ID</label><input id="invoice" value="FREELANCE-001">
-<label>Amount</label><input id="amount" type="number" step="0.0000001" value="12.50">
-<label>Asset</label><select id="asset"><option>XLM</option><option>USDC</option></select>
+<ul id="errors"></ul>
+<label for="dest">Destination account</label><input id="dest" placeholder="G..." autocomplete="off">
+<label for="invoice">Invoice ID</label><input id="invoice" value="FREELANCE-001">
+<label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.0000001" value="12.50">
+<label for="asset">Asset</label><select id="asset"><option>XLM</option><option>USDC</option></select>
 <button id="build">Create and watch</button><button class="alt" id="demo">Load verified demo</button><button class="alt" id="copy">Copy payment URI</button>
-<div id="status">Ready.</div><label>Receipt proof SHA-256</label><div class="proof" id="proof">Generated after verified payment.</div></section>
-<section class="card"><h2>Pay by QR</h2><img id="qr" alt="SEP-7 payment QR"><label>SEP-7 payment URI</label>
-<textarea id="uri" rows="5" readonly></textarea><a class="btn" id="open" href="#">Open in Stellar wallet</a>
-<h3>Why it wins</h3><ul><li>Real Horizon testnet payment watching</li><li>Exact memo matching prevents false paid states</li><li>Shareable receipt hash for accounting</li><li>Wallet signs, app never touches keys</li></ul></section></div>
-<section class="card" style="margin-top:22px"><h2>Verified testnet proof</h2><p>Demo invoice FREELANCE-001 was paid with 12.5 XLM on Stellar testnet.</p><p><a style="color:#7ee2c3" target="_blank" href="https://stellar.expert/explorer/testnet/tx/b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f">b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f</a></p><p>Receiver GDJT4FCTC7UNCS64FGCTQFEESBWNPTAMBDBAWXBJRXM6IOPDWAL3NZ56 · Memo INV-FREELANCE001 · Ledger 6433162</p></section>
-<section class="card" style="margin-top:22px"><h2>Built for real freelancers</h2><ul><li>Client pays from any SEP-7 compatible Stellar wallet</li><li>Freelancer never shares a seed phrase and never pays backend fees</li><li>Exact destination asset amount and memo checks prevent false paid states</li><li>SHA-256 receipt proof can be saved with accounting records</li></ul></section></main><script type="module" src="app.js"></script></body></html>
+<div id="status">Ready.</div>
+<label>Receipt proof SHA-256</label><div class="proof" id="proof">Generated after verified payment.</div>
+<button class="alt" id="copy-proof">Copy receipt proof</button><button class="alt" id="export-json">Export receipt JSON</button>
+</section>
+<section class="card"><h2>Pay by QR</h2><img id="qr" alt="SEP-7 payment QR">
+<label for="uri">SEP-7 payment URI</label><textarea id="uri" rows="5" readonly></textarea>
+<a class="btn" id="open" href="#">Open in Stellar wallet</a>
+<label for="share">Share link</label><textarea id="share" rows="3" readonly placeholder="Create an invoice to generate a share link"></textarea>
+<button class="alt" id="copy-share">Copy share link</button>
+<h3>Why it wins</h3><ul><li>Real Horizon testnet payment watching</li><li>Exact memo matching prevents false paid states</li><li>Shareable invoice link and receipt proof for accounting</li><li>Wallet signs, app never touches keys</li></ul></section></div>
+
+<section class="card" style="margin-top:22px"><h2>Invoice history</h2>
+<p class="muted">Saved only in this browser with localStorage. Select an invoice to load it and resume watching.</p>
+<div id="history"></div>
+<button class="alt" id="export-csv">Export history CSV</button><button class="alt" id="clear-history">Clear local history</button>
+</section>
+
+<section class="card" style="margin-top:22px"><h2>Verified testnet proof</h2><p>Demo invoice FREELANCE-001 was paid with 12.5 XLM on Stellar testnet.</p><p><a style="color:#7ee2c3" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/testnet/tx/b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f">b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f</a></p><p>Receiver GDJT4FCTC7UNCS64FGCTQFEESBWNPTAMBDBAWXBJRXM6IOPDWAL3NZ56 · Memo INV-FREELANCE001 · Ledger 6433162</p></section>
+<section class="card" style="margin-top:22px"><h2>Built for real freelancers</h2><ul><li>Client pays from any SEP-7 compatible Stellar wallet</li><li>Freelancer never shares a seed phrase and never pays backend fees</li><li>Exact destination asset amount and memo checks prevent false paid states</li><li>Invoice history, share links and JSON or CSV exports support accounting records</li></ul></section>
+</main><script type="module" src="app.js"></script></body></html>
