@@ -1,0 +1,11 @@
+{
+  "network": "Stellar testnet",
+  "payer": "GDVGEAQXR4ODNVG7AAGRU6KK3I7IZ3LSNIN5FUSVZPHYWRZRE7WKF4OG",
+  "receiver": "GDJT4FCTC7UNCS64FGCTQFEESBWNPTAMBDBAWXBJRXM6IOPDWAL3NZ56",
+  "amount": "12.5",
+  "asset": "XLM",
+  "memo": "INV-FREELANCE001",
+  "transactionHash": "b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f",
+  "ledger": 6433162,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f"
+}
