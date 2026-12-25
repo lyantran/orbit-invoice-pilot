@@ -6,7 +6,7 @@
 
 **Get paid on Stellar with one QR, then prove it onchain.**
 
-Orbit Invoice Pilot is a non custodial invoice tool for freelancers and small teams. It creates a SEP-7 payment request, watches Stellar testnet through Horizon, verifies destination, asset, amount and invoice memo, then produces a SHA-256 receipt proof.
+Orbit Invoice Pilot is a non custodial invoice tool for freelancers and small teams. It creates a SEP-7 payment request, watches Stellar testnet through Horizon, verifies destination, asset code and issuer, exact amount in stroops and invoice memo, then produces a SHA-256 receipt proof.
 
 ![Orbit Invoice Pilot](screenshot.png)
 
@@ -16,14 +16,17 @@ Most crypto invoice demos stop at showing an address. Orbit Invoice Pilot closes
 
 1. The freelancer creates an invoice with a unique memo.
 2. The client scans one SEP-7 QR or opens the share link and signs in their own wallet.
-3. The app watches Horizon and only marks paid when destination, asset, amount and memo all match.
+3. The app watches Horizon and only marks paid when destination, asset code and issuer, exact amount and memo all match.
 4. The freelancer receives a transaction link and a SHA-256 receipt proof for accounting.
 
 No backend. No custody. No seed phrase. No false paid state from an unrelated transfer.
 
 ## Features
 
-- SEP-7 payment QR and wallet URI on Stellar testnet
+- SEP-7 payment QR generated locally in the browser and wallet URI on Stellar testnet
+- Circle testnet USDC with issuer pinned in SEP-7 and payment matching, so fake USDC cannot mark an invoice paid
+- Client, description and due date carried in share links, history, receipt JSON and CSV
+- Reproducible canonical receipt proof with one click verification after export
 - Share link with destination, invoice ID, amount and asset in URL parameters
 - Automatic form loading and payment watching when a complete share link opens
 - Stellar account format and CRC16 checksum validation
@@ -33,7 +36,7 @@ No backend. No custody. No seed phrase. No false paid state from an unrelated tr
 - Copy payment URI, share link and SHA-256 receipt proof
 - Export the current receipt as JSON
 - Export local invoice history as CSV for accounting
-- Real Horizon payment matching by destination, asset, amount and exact memo
+- Real Horizon payment matching by destination, asset code and issuer, exact stroop amount and exact memo, paging through up to 2,000 recent payments
 
 ## Live proof on Stellar testnet
 
@@ -60,13 +63,13 @@ Open http://localhost:8080
 node --test
 ```
 
-Tests cover SEP-7 URI creation, Stellar checksum validation, invoice validation, exact memo matching, share link round trips, history status updates, receipt JSON fields and CSV escaping.
+Tests cover SEP-7 URI creation, Circle USDC issuer pinning and fake issuer rejection, Stellar checksum validation, exact stroop amount matching, Horizon paging, reproducible receipt proof verification, share link round trips, history status updates, receipt JSON fields and CSV escaping.
 
 ## Stellar integration
 
 - SEP-7 `web+stellar:pay` URI with the Stellar testnet passphrase
 - Horizon testnet account payments endpoint with joined transactions
-- Exact memo verification before marking an invoice paid
+- Exact memo, exact stroop amount and issued asset issuer verification before marking an invoice paid
 - Stellar Expert testnet transaction link after verification
 - SHA-256 receipt proof generated in the browser
 - Payer wallet signs every payment; the app never requests private keys or seed phrases
@@ -77,7 +80,7 @@ Freelancers already send invoices and payment links every day. Stellar gives the
 
 ## Honest status
 
-Functional Stellar testnet product prepared for Stellar Hacks Full Orbit. The QR, Horizon lookup, memo matching, local history, share links, exports and transaction proof are implemented. Mainnet mode, issued asset issuer selection and cross device history sync are next steps. History is intentionally local to the browser in this version.
+Functional Stellar testnet product prepared for Stellar Hacks Full Orbit. The QR, Horizon lookup, memo matching, local history, share links, exports and transaction proof are implemented. Mainnet mode, custom issued assets beyond Circle testnet USDC and cross device history sync are next steps. History is intentionally local to the browser in this version.
 
 ## License
 

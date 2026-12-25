@@ -22,18 +22,18 @@ li{margin:10px 0;color:#c7d9ec}.muted{color:#a9c4df}#errors{color:#ffb4a2;paddin
 <label for="dest">Destination account</label><input id="dest" placeholder="G..." autocomplete="off">
 <label for="invoice">Invoice ID</label><input id="invoice" value="FREELANCE-001">
 <label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.0000001" value="12.50">
-<label for="asset">Asset</label><select id="asset"><option>XLM</option><option>USDC</option></select>
+<label for="asset">Asset</label><select id="asset"><option>XLM</option><option>USDC</option></select><p class="muted">USDC uses Circle testnet issuer GBBD47IF…FLA5. Receiver needs a USDC trustline.</p><label for="client">Client</label><input id="client" placeholder="Client name"><label for="description">Description</label><input id="description" placeholder="Design sprint, milestone 1"><label for="due">Due date</label><input id="due" type="date">
 <button id="build">Create and watch</button><button class="alt" id="demo">Load verified demo</button><button class="alt" id="copy">Copy payment URI</button>
-<div id="status">Ready.</div>
+<div id="status" aria-live="polite">Ready.</div>
 <label>Receipt proof SHA-256</label><div class="proof" id="proof">Generated after verified payment.</div>
-<button class="alt" id="copy-proof">Copy receipt proof</button><button class="alt" id="export-json">Export receipt JSON</button>
+<button class="alt" id="copy-proof">Copy receipt proof</button><button class="alt" id="verify-proof">Verify receipt proof</button><button class="alt" id="export-json">Export receipt JSON</button>
 </section>
-<section class="card"><h2>Pay by QR</h2><img id="qr" alt="SEP-7 payment QR">
+<section class="card"><h2>Pay by QR</h2><canvas id="qr" width="220" height="220" aria-label="SEP-7 payment QR"></canvas>
 <label for="uri">SEP-7 payment URI</label><textarea id="uri" rows="5" readonly></textarea>
 <a class="btn" id="open" href="#">Open in Stellar wallet</a>
 <label for="share">Share link</label><textarea id="share" rows="3" readonly placeholder="Create an invoice to generate a share link"></textarea>
 <button class="alt" id="copy-share">Copy share link</button>
-<h3>Why it wins</h3><ul><li>Real Horizon testnet payment watching</li><li>Exact memo matching prevents false paid states</li><li>Shareable invoice link and receipt proof for accounting</li><li>Wallet signs, app never touches keys</li></ul></section></div>
+<h3>Why it wins</h3><ul><li>Real Horizon testnet payment watching</li><li>Exact memo matching prevents false paid states</li><li>Local QR generation, shareable invoice link and verifiable receipt proof</li><li>Wallet signs, app never touches keys</li></ul></section></div>
 
 <section class="card" style="margin-top:22px"><h2>Invoice history</h2>
 <p class="muted">Saved only in this browser with localStorage. Select an invoice to load it and resume watching.</p>
@@ -43,4 +43,4 @@ li{margin:10px 0;color:#c7d9ec}.muted{color:#a9c4df}#errors{color:#ffb4a2;paddin
 
 <section class="card" style="margin-top:22px"><h2>Verified testnet proof</h2><p>Demo invoice FREELANCE-001 was paid with 12.5 XLM on Stellar testnet.</p><p><a style="color:#7ee2c3" target="_blank" rel="noreferrer" href="https://stellar.expert/explorer/testnet/tx/b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f">b51ea65e29a652e0edf010081b306f2ef8af0a82a25327136471ebbaaffd0e7f</a></p><p>Receiver GDJT4FCTC7UNCS64FGCTQFEESBWNPTAMBDBAWXBJRXM6IOPDWAL3NZ56 · Memo INV-FREELANCE001 · Ledger 6433162</p></section>
 <section class="card" style="margin-top:22px"><h2>Built for real freelancers</h2><ul><li>Client pays from any SEP-7 compatible Stellar wallet</li><li>Freelancer never shares a seed phrase and never pays backend fees</li><li>Exact destination asset amount and memo checks prevent false paid states</li><li>Invoice history, share links and JSON or CSV exports support accounting records</li></ul></section>
-</main><script type="module" src="app.js"></script></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script type="module" src="app.js"></script></body></html>

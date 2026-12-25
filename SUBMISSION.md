@@ -12,7 +12,7 @@ Demo video: https://github.com/lyantran/orbit-invoice-pilot/blob/main/demo.mp4
 Freelancers issue a Stellar invoice QR or share link and receive automatic onchain proof when the exact payment lands.
 
 ## Description
-Orbit Invoice Pilot is a non custodial Stellar invoice tool for freelancers and small teams. It creates a SEP-7 payment request, watches Stellar testnet through Horizon, verifies destination, asset, amount and invoice memo, then produces a SHA-256 receipt proof. Invoices move through issued, waiting and paid states, are saved in local browser history, can be shared through URL parameters that auto load on open, and can be exported as receipt JSON or history CSV for accounting. Stellar account checksum, amount precision and memo length are validated before an invoice is issued. The client signs in their own wallet. The freelancer never shares a seed phrase and never needs a backend.
+Orbit Invoice Pilot is a non custodial Stellar invoice tool for freelancers and small teams. It creates a SEP-7 payment request, watches Stellar testnet through Horizon, verifies destination, asset code and issuer, exact amount in stroops and invoice memo, then produces a SHA-256 receipt proof. Invoices move through issued, waiting and paid states, are saved in local browser history, can be shared through URL parameters that auto load on open, and can be exported as receipt JSON or history CSV for accounting. Stellar account checksum, amount precision and memo length are validated before an invoice is issued. The client signs in their own wallet. The freelancer never shares a seed phrase and never needs a backend.
 
 ## Stellar proof
 Receiver GDJT4FCTC7UNCS64FGCTQFEESBWNPTAMBDBAWXBJRXM6IOPDWAL3NZ56
@@ -30,4 +30,4 @@ Market fit 25: freelancers and small teams who already send invoices and payment
 Code quality 20: small auditable modules, checksum and input validation, automated tests, CI badge and workflow, full MIT license, clear README and honest limits.
 
 ## Honest status
-Functional on Stellar testnet. Mainnet mode, issued asset issuer selection and cross device history sync are next steps. Invoice history is local to the browser in this version.
+Functional on Stellar testnet. Mainnet mode, custom issued assets beyond Circle testnet USDC and cross device history sync are next steps. Invoice history is local to the browser in this version.

@@ -41,7 +41,7 @@ test('matches only exact memo payment', () => {
 test('share link round trips invoice fields', () => {
   const invoice = { destination: demoDest, invoiceId: 'FREELANCE-001', amount: '12.50', assetCode: 'XLM' };
   const url = buildShareUrl('https://lyantran.github.io/orbit-invoice-pilot/?old=1#x', invoice);
-  assert.deepEqual(parseShareParams(new URL(url).search), invoice);
+  const parsed=parseShareParams(new URL(url).search); assert.equal(parsed.destination,invoice.destination); assert.equal(parsed.invoiceId,invoice.invoiceId); assert.equal(parsed.amount,invoice.amount); assert.equal(parsed.assetCode,invoice.assetCode);
 });
 
 test('history upsert keeps one record and advances status', () => {
@@ -63,4 +63,38 @@ test('receipt and CSV exports contain proof fields and escape commas', () => {
   const csv = historyToCsv([{ ...invoice, memo: 'INV-A1', proof: 'proof123' }]);
   assert.match(csv, /"A,1"/);
   assert.match(csv, /proof123/);
+});
+
+import { USDC_TESTNET_ISSUER, canonicalReceipt, receiptHash, verifyReceiptProof, fetchPayments } from '../app.js';
+
+test('USDC SEP-7 includes Circle testnet issuer and match rejects fake issuer', () => {
+  const u = sep7Pay({ destination: dest, amount: '5', assetCode: 'USDC', memo: 'INV-2' });
+  assert.match(u, /asset_code=USDC/);
+  assert.match(u, new RegExp('asset_issuer=' + USDC_TESTNET_ISSUER));
+  const fake = [{ type:'payment', to:dest, amount:'5', asset_code:'USDC', asset_issuer:dest, transaction:{memo:'INV-2'} }];
+  const real = [{ ...fake[0], asset_issuer:USDC_TESTNET_ISSUER }];
+  assert.equal(matchPayment(fake,{destination:dest,amount:'5',memo:'INV-2',assetCode:'USDC'}),null);
+  assert.ok(matchPayment(real,{destination:dest,amount:'5',memo:'INV-2',assetCode:'USDC'}));
+});
+
+test('amount must match exactly in stroops', () => {
+  const rec=[{type:'payment',to:dest,amount:'12.5000001',asset_type:'native',transaction:{memo:'INV-1'}}];
+  assert.equal(matchPayment(rec,{destination:dest,amount:'12.5',memo:'INV-1'}),null);
+});
+
+test('receipt proof is reproducible after export', async () => {
+  const invoice={destination:demoDest,invoiceId:'A-9',amount:'3',assetCode:'XLM',status:'paid',client:'Acme'};
+  const payment={transaction_hash:'abc',from:dest,amount:'3',transaction:{ledger:7}};
+  const proof=await receiptHash(JSON.stringify(canonicalReceipt(invoice,payment)));
+  assert.equal(await verifyReceiptProof(buildReceipt(invoice,payment,proof)),true);
+});
+
+test('Horizon paging follows next links', async () => {
+  const pages=[
+    {_embedded:{records:[{id:1}]},_links:{next:{href:'https://example.test/page2'}}},
+    {_embedded:{records:[{id:2}]},_links:{next:{href:'https://example.test/page3'}}},
+    {_embedded:{records:[]},_links:{next:{href:'https://example.test/page4'}}}
+  ];
+  let i=0; const rows=await fetchPayments(dest,async()=>({ok:true,json:async()=>pages[i++]}));
+  assert.deepEqual(rows.map(x=>x.id),[1,2]);
 });
