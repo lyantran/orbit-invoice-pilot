@@ -31,7 +31,7 @@ jobs:
                   shutil.copyfileobj(src, out)
           PY
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do [ -e "$f" ] || continue; [ "$f" = ".github/workflows/unpack.yml" ] || mv "$f" "$f.txt"; done
-          rm orbit-invoice-pilot.zip .github/workflows/unpack.yml
+          rm orbit-invoice-pilot.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
